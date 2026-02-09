@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body { 
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        margin: 0;
+        padding: 20px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #09090b;
+        background: #ffffff;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      
+      h1 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 24px 0;
+        color: #09090b;
+        letter-spacing: -0.01em;
+      }
+      
+      .instructions {
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e4e4e7;
+      }
+      
+      .instructions-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 12px 0;
+        color: #09090b;
+      }
+      
+      .instructions-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        counter-reset: step-counter;
+      }
+      
+      .instructions-list li {
+        counter-increment: step-counter;
+        padding-left: 24px;
+        margin-bottom: 10px;
+        position: relative;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #52525b;
+      }
+      
+      .instructions-list li:before {
+        content: counter(step-counter) ".";
+        position: absolute;
+        left: 0;
+        font-weight: 600;
+        color: #09090b;
+      }
+      
+      .instructions-list li:last-child {
+        margin-bottom: 0;
+      }
+      
+      .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      
+      button {
+        padding: 12px 16px;
+        margin: 0;
+        cursor: pointer;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.15s ease;
+        position: relative;
+        min-height: 40px;
+      }
+      
+      button:active {
+        transform: scale(0.98);
+      }
+      
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      
+      .btn-encode {
+        background: #09090b;
+        color: #ffffff;
+      }
+      
+      .btn-encode:hover:not(:disabled) {
+        background: #27272a;
+      }
+      
+      .btn-decode {
+        background: #7c3aed;
+        color: #ffffff;
+      }
+      
+      .btn-decode:hover:not(:disabled) {
+        background: #6d28d9;
+      }
+      
+      .button-icon {
+        font-size: 16px;
+        line-height: 1;
+      }
+      
+      .separator {
+        height: 1px;
+        background: #e4e4e7;
+        margin: 20px 0;
+        border: none;
+      }
+      
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      
+      .option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+      }
+      
+      .option-label {
+        flex: 1;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #09090b;
+        cursor: pointer;
+        user-select: none;
+      }
+      
+      /* Toggle Switch */
+      .toggle-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+      }
+      
+      .toggle-input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #d4d4d8;
+        transition: 0.2s;
+        border-radius: 24px;
+      }
+      
+      .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 2px;
+        bottom: 2px;
+        background-color: white;
+        transition: 0.2s;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      
+      .toggle-input:checked + .toggle-slider {
+        background-color: #09090b;
+      }
+      
+      .toggle-input:checked + .toggle-slider:before {
+        transform: translateX(20px);
+      }
+      
+      .toggle-input:focus + .toggle-slider {
+        outline: 2px solid #09090b;
+        outline-offset: 2px;
+      }
+      
+      .status-message {
+        font-size: 13px;
+        color: #52525b;
+        padding: 8px 0;
+        min-height: 24px;
+        text-align: center;
+      }
+      
+      .status-message:empty {
+        display: none;
+      }
+      
+      .instructions {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #e4e4e7;
+      }
+      
+      #log {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Figma & Pixso converter</h1>
+    
+    <div class="buttons">
+      <button id="encode" class="btn-encode">
+        <span class="button-icon">👁</span>
+        <span>Собрать метаданные слоёв</span>
+      </button>
+      <button id="decode" class="btn-decode">
+        <span class="button-icon">⚙️</span>
+        <span>Отредактировать слои на основе метаданных</span>
+      </button>
+    </div>
+    
+    <div id="status" class="status-message"></div>
+    
+    <hr class="separator" />
+    
+    <div class="options">
+      <div class="option">
+        <label for="includeChildren" class="option-label">
+          Применять ко всем вложенным слоям внутри выделенного
+        </label>
+        <label class="toggle-wrapper">
+          <input type="checkbox" id="includeChildren" class="toggle-input" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="option">
+        <label for="removeDSL" class="option-label">
+          Удалять метаданные после их применения
+        </label>
+        <label class="toggle-wrapper">
+          <input type="checkbox" id="removeDSL" class="toggle-input" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <div class="instructions">
+      <div class="instructions-title">Как пользоваться?</div>
+      <ol class="instructions-list">
+        <li>Запустите плагин в редакторе с готовыми макетами и выделите их</li>
+        <li>Нажмите на «Собрать метаданные слоёв». Все выделенные слои должны переименоваться</li>
+        <li>Экспортируйте проект в разрешении .sketch</li>
+        <li>Импортируйте .sketch в редакторе, где хотите получить макеты. Откройте файл, выделите сломанные макеты и запустите плагин</li>
+        <li>Нажмите на «Отредактировать слои на основе метаданных». Теперь большие названия слоёв стали их свойствами!</li>
+      </ol>
+    </div>
+
+    <div id="log" style="display: none;"></div>
+
+    <script>
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+      
+      function init() {
+        const statusEl = document.getElementById('status');
+        
+        function setStatus(text) {
+          if (statusEl) {
+            statusEl.textContent = text;
+          }
+        }
+
+        const encodeBtn = document.getElementById('encode');
+        const decodeBtn = document.getElementById('decode');
+        const includeChildrenToggle = document.getElementById('includeChildren');
+        const removeDSLToggle = document.getElementById('removeDSL');
+        
+        if (!encodeBtn || !decodeBtn) {
+          console.error('Buttons not found');
+          return;
+        }
+
+        encodeBtn.onclick = () => {
+          const includeChildren = includeChildrenToggle ? includeChildrenToggle.checked : false;
+          encodeBtn.disabled = true;
+          setStatus('');
+          parent.postMessage({ pluginMessage: { type: 'encode', includeChildren } }, '*');
+        };
+        
+        decodeBtn.onclick = () => {
+          const includeChildren = includeChildrenToggle ? includeChildrenToggle.checked : false;
+          const removeDSL = removeDSLToggle ? removeDSLToggle.checked : false;
+          decodeBtn.disabled = true;
+          setStatus('');
+          parent.postMessage({ pluginMessage: { type: 'decode', includeChildren, removeDSL } }, '*');
+        };
+
+        window.onmessage = (e) => {
+          const msg = e.data.pluginMessage;
+          if (!msg) return;
+          if (msg.type === 'result') {
+            if (encodeBtn) encodeBtn.disabled = false;
+            if (decodeBtn) decodeBtn.disabled = false;
+            
+            if (msg.action === 'encode') {
+              const count = msg.count || 0;
+              if (count > 0) {
+                setStatus(`Переименовано ${count} ${count === 1 ? 'слой' : count < 5 ? 'слоя' : 'слоёв'}`);
+              } else {
+                setStatus('');
+              }
+            }
+            if (msg.action === 'decode') {
+              const count = msg.count || 0;
+              if (count > 0) {
+                setStatus(`Отредактировано ${count} ${count === 1 ? 'слой' : count < 5 ? 'слоя' : 'слоёв'}`);
+              } else {
+                setStatus('');
+              }
+            }
+          }
+        };
+      }
+    </script>
+  </body>
+</html>
